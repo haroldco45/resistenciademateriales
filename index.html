@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingeniería Civil: Calculadora de Esfuerzos 🏗️✨</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #27ae60;
+            --light: #ecf0f1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 { color: var(--accent); text-align: center; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--light);
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.02); }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            border-left: 5px solid var(--accent);
+            background: #f9f9f9;
+            display: none;
+        }
+        .footer { margin-top: 20px; font-size: 0.8em; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Estructural Pro 🚀</h1>
+    <p>Calcula tensiones equivalentes y seguridad estructural con buenas vibras.</p>
+    <hr>
+
+    <div class="input-group">
+        <label>Esfuerzo Normal Principal 1 (σ₁ - MPa)</label>
+        <input type="number" id="sigma1" value="150">
+    </div>
+    <div class="input-group">
+        <label>Esfuerzo Normal Principal 2 (σ₂ - MPa)</label>
+        <input type="number" id="sigma2" value="50">
+    </div>
+    <div class="input-group">
+        <label>Tensión Límite del Material (σ_lim - MPa)</label>
+        <input type="number" id="sigmaLim" value="250">
+    </div>
+    <div class="input-group">
+        <label>Coeficiente de Seguridad (n)</label>
+        <input type="number" id="factorSafety" value="1.5" step="0.1">
+    </div>
+
+    <button onclick="calcularEstructura()">¡Calcular con Energía! ✨</button>
+
+    <div id="results" class="results">
+        <p><strong>Tensión Equivalente (Von Mises):</strong> <span id="resVM"></span> MPa</p>
+        <p><strong>Tensión Admisible:</strong> <span id="resAdm"></span> MPa</p>
+        <p><strong>Estado de la Estructura:</strong> <span id="resStatus"></span></p>
+    </div>
+</div>
+
+<div class="footer">
+    Ingeniería con VIBRAS POSITIVAS - Repositorio de GitHub v1.0
+</div>
+
+<script>
+    /**
+     * Motor de Cálculo de Resistencia de Materiales
+     * Basado en criterios de Von Mises y Seguridad Estructural [cite: 438, 458]
+     */
+    function calcularEstructura() {
+        // Captura de datos
+        const s1 = parseFloat(document.getElementById('sigma1').value);
+        const s2 = parseFloat(document.getElementById('sigma2').value);
+        const s3 = 0; // Estado plano de tensiones (σ₃ = 0) 
+        const sLim = parseFloat(document.getElementById('sigmaLim').value);
+        const n = parseFloat(document.getElementById('factorSafety').value);
+
+        // 1. Cálculo de Tensión Equivalente de Von Mises [cite: 459]
+        // Fórmula: σ_eq = √[0.5 * ((σ₁-σ₂)² + (σ₁-σ₃)² + (σ₃-σ₂)²)]
+        const vonMises = Math.sqrt(
+            0.5 * (Math.pow(s1 - s2, 2) + Math.pow(s1 - s3, 2) + Math.pow(s3 - s2, 2))
+        );
+
+        // 2. Cálculo de Tensión Admisible [cite: 438]
+        // Fórmula: σ_adm = σ_lim / n
+        const sigmaAdm = sLim / n;
+
+        // Mostrar resultados
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('resVM').innerText = vonMises.toFixed(2);
+        document.getElementById('resAdm').innerText = sigmaAdm.toFixed(2);
+
+        // Validación de Seguridad [cite: 439]
+        const statusEl = document.getElementById('resStatus');
+        if (vonMises <= sigmaAdm) {
+            statusEl.innerText = "SEGURO ✅ - Todo fluye bien.";
+            statusEl.style.color = "green";
+        } else {
+            statusEl.innerText = "CRÍTICO ⚠️ - Ajusta el diseño.";
+            statusEl.style.color = "red";
+        }
+    }
+</script>
+
+</body>
+</html>
