@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ingeniería Civil: Calculadora de Esfuerzos 🏗️✨</title>
+    <title>Ingeniería Civil: Calculadora y Conversor 🏗️✨</title>
     <style>
         :root {
             --primary: #2c3e50;
             --accent: #27ae60;
+            --secondary: #2980b9; /* Nuevo color para la sección de imagen */
             --light: #ecf0f1;
+            --shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -19,104 +21,187 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 100vh;
         }
         .container {
             background: white;
             padding: 30px;
             border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-shadow: var(--shadow);
             max-width: 600px;
             width: 100%;
+            margin-bottom: 20px;
         }
-        h1 { color: var(--accent); text-align: center; }
+        h1 { color: var(--accent); text-align: center; margin-top: 0; }
+        h2 { color: var(--primary); border-bottom: 2px solid var(--light); padding-bottom: 10px; margin-top: 0;}
+        
         .input-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input {
+        input[type="number"], input[type="file"] {
             width: 100%;
             padding: 10px;
             border: 2px solid var(--light);
             border-radius: 8px;
             box-sizing: border-box;
+            font-size: 14px;
         }
-        button {
+        input[type="file"] {
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+
+        /* Estilos de botones */
+        .btn {
             width: 100%;
             padding: 15px;
-            background-color: var(--accent);
             color: white;
             border: none;
             border-radius: 8px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            transition: transform 0.2s;
+            transition: transform 0.1s, box-shadow 0.2s;
+            margin-bottom: 10px;
+            display: block;
+            text-align: center;
+            text-decoration: none; /* Para el enlace de descarga */
+            box-sizing: border-box;
         }
-        button:hover { transform: scale(1.02); }
+        .btn:active { transform: scale(0.98); }
+        .btn:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
+        
+        .btn-calc { background-color: var(--accent); }
+        .btn-convert { background-color: var(--secondary); }
+        .btn-download { 
+            background-color: #e67e22; /* Naranja para descarga */
+            display: none; /* Oculto hasta que haya conversión */
+            margin-top: 15px;
+        }
+
         .results {
             margin-top: 20px;
             padding: 15px;
             border-left: 5px solid var(--accent);
             background: #f9f9f9;
             display: none;
+            border-radius: 4px;
         }
-        .footer { margin-top: 20px; font-size: 0.8em; color: #7f8c8d; }
+        
+        /* Sección de Imagen */
+        .image-section {
+            border-top: 2px solid var(--light);
+            margin-top: 30px;
+            padding-top: 20px;
+        }
+        .preview-container {
+            margin-top: 15px;
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        #imagePreview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: none; /* Oculto hasta subir imagen */
+        }
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .footer { margin-top: auto; padding: 20px 0; font-size: 0.8em; color: #7f8c8d; text-align: center; }
+        hr { border: 0; border-top: 1px solid var(--light); margin: 20px 0; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Estructural Pro 🚀</h1>
-    <p>Calcula tensiones equivalentes y seguridad estructural con buenas vibras.</p>
-    <hr>
+    <h1>Estructural Pro & Herramientas 🚀</h1>
+    <p style="text-align:center;">Cálculos de ingeniería y utilidad de imagen con buenas vibras.</p>
+    
+    <div class="calculator-section">
+        <h2>🏗️ Calculadora de Esfuerzos</h2>
+        <div class="input-group">
+            <label>Esfuerzo Normal Principal 1 (σ₁ - MPa)</label>
+            <input type="number" id="sigma1" value="150">
+        </div>
+        <div class="input-group">
+            <label>Esfuerzo Normal Principal 2 (σ₂ - MPa)</label>
+            <input type="number" id="sigma2" value="50">
+        </div>
+        <div class="input-group">
+            <label>Tensión Límite del Material (σ_lim - MPa)</label>
+            <input type="number" id="sigmaLim" value="250">
+        </div>
+        <div class="input-group">
+            <label>Coeficiente de Seguridad (n)</label>
+            <input type="number" id="factorSafety" value="1.5" step="0.1">
+        </div>
 
-    <div class="input-group">
-        <label>Esfuerzo Normal Principal 1 (σ₁ - MPa)</label>
-        <input type="number" id="sigma1" value="150">
-    </div>
-    <div class="input-group">
-        <label>Esfuerzo Normal Principal 2 (σ₂ - MPa)</label>
-        <input type="number" id="sigma2" value="50">
-    </div>
-    <div class="input-group">
-        <label>Tensión Límite del Material (σ_lim - MPa)</label>
-        <input type="number" id="sigmaLim" value="250">
-    </div>
-    <div class="input-group">
-        <label>Coeficiente de Seguridad (n)</label>
-        <input type="number" id="factorSafety" value="1.5" step="0.1">
+        <button class="btn btn-calc" onclick="calcularEstructura()">¡Calcular con Energía! ✨</button>
+
+        <div id="results" class="results">
+            <p><strong>Tensión Equivalente (Von Mises):</strong> <span id="resVM"></span> MPa</p>
+            <p><strong>Tensión Admisible:</strong> <span id="resAdm"></span> MPa</p>
+            <p><strong>Estado de la Estructura:</strong> <span id="resStatus"></span></p>
+        </div>
     </div>
 
-    <button onclick="calcularEstructura()">¡Calcular con Energía! ✨</button>
+    <div class="image-section">
+        <h2>📷 Conversor PNG a JPEG</h2>
+        <p style="font-size:0.9em; color:#7f8c8d; margin-bottom:15px;">Selecciona un plano o imagen PNG para convertirlo rápidamente.</p>
+        
+        <div class="input-group">
+            <label>Selecciona imagen PNG:</label>
+            <input type="file" id="inputImage" accept="image/png">
+        </div>
 
-    <div id="results" class="results">
-        <p><strong>Tensión Equivalente (Von Mises):</strong> <span id="resVM"></span> MPa</p>
-        <p><strong>Tensión Admisible:</strong> <span id="resAdm"></span> MPa</p>
-        <p><strong>Estado de la Estructura:</strong> <span id="resStatus"></span></p>
+        <button class="btn btn-convert" onclick="convertirImagen()">Convertir a JPEG 🔄</button>
+        
+        <div class="preview-container">
+            <img id="imagePreview" alt="Vista previa de la imagen">
+            <div id="convertStatus" class="status-msg"></div>
+            <a id="downloadLink" class="btn btn-download">Descargar JPEG Resultante 💾</a>
+        </div>
     </div>
 </div>
 
 <div class="footer">
-    Ingeniería con VIBRAS POSITIVAS - Repositorio de GitHub v1.0
+    Ingeniería con VIBRAS POSITIVAS - Herramientas Integradas v1.1
 </div>
 
+<canvas id="techCanvas" style="display:none;"></canvas>
+
 <script>
+    // --- MÓDULO 1: Cálculo Estructural (Tu código original) ---
     /**
      * Motor de Cálculo de Resistencia de Materiales
-     * Basado en criterios de Von Mises y Seguridad Estructural [cite: 438, 458]
      */
     function calcularEstructura() {
         // Captura de datos
         const s1 = parseFloat(document.getElementById('sigma1').value);
         const s2 = parseFloat(document.getElementById('sigma2').value);
-        const s3 = 0; // Estado plano de tensiones (σ₃ = 0) 
+        const s3 = 0; // Estado plano de tensiones (σ₃ = 0)
         const sLim = parseFloat(document.getElementById('sigmaLim').value);
         const n = parseFloat(document.getElementById('factorSafety').value);
 
-        // 1. Cálculo de Tensión Equivalente de Von Mises [cite: 459]
+        // Validaciones básicas
+        if (isNaN(s1) || isNaN(s2) || isNaN(sLim) || isNaN(n) || n <= 0) {
+            alert("Por favor, introduce valores numéricos válidos. El coeficiente 'n' debe ser mayor que 0.");
+            return;
+        }
+
+        // 1. Cálculo de Tensión Equivalente de Von Mises
         // Fórmula: σ_eq = √[0.5 * ((σ₁-σ₂)² + (σ₁-σ₃)² + (σ₃-σ₂)²)]
         const vonMises = Math.sqrt(
             0.5 * (Math.pow(s1 - s2, 2) + Math.pow(s1 - s3, 2) + Math.pow(s3 - s2, 2))
         );
 
-        // 2. Cálculo de Tensión Admisible [cite: 438]
+        // 2. Cálculo de Tensión Admisible
         // Fórmula: σ_adm = σ_lim / n
         const sigmaAdm = sLim / n;
 
@@ -125,14 +210,117 @@
         document.getElementById('resVM').innerText = vonMises.toFixed(2);
         document.getElementById('resAdm').innerText = sigmaAdm.toFixed(2);
 
-        // Validación de Seguridad [cite: 439]
+        // Validación de Seguridad
         const statusEl = document.getElementById('resStatus');
         if (vonMises <= sigmaAdm) {
             statusEl.innerText = "SEGURO ✅ - Todo fluye bien.";
-            statusEl.style.color = "green";
+            statusEl.style.color = "#27ae60"; // accent green
         } else {
             statusEl.innerText = "CRÍTICO ⚠️ - Ajusta el diseño.";
-            statusEl.style.color = "red";
+            statusEl.style.color = "#c0392b"; // rojo suave
+        }
+    }
+
+    // --- MÓDULO 2: Conversión de Imagen (NUEVO) ---
+    
+    // Escuchar cambios en el input de archivo para mostrar vista previa
+    document.getElementById('inputImage').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('imagePreview');
+        const status = document.getElementById('convertStatus');
+        const downloadLink = document.getElementById('downloadLink');
+
+        // Resetear estados anteriores
+        status.innerText = "";
+        status.style.color = "inherit";
+        downloadLink.style.display = "none";
+
+        if (file && file.type === "image/png") {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = "inline-block";
+                status.innerText = "Imagen PNG cargada. Lista para convertir.";
+            }
+            
+            reader.readAsDataURL(file);
+        } else {
+            preview.style.display = "none";
+            preview.src = "";
+            if(file) {
+                status.innerText = "⚠️ Por favor selecciona un archivo PNG válido.";
+                status.style.color = "#c0392b";
+            }
+        }
+    });
+
+    /**
+     * Lógica de conversión de PNG a JPEG usando Canvas
+     */
+    function convertirImagen() {
+        const input = document.getElementById('inputImage');
+        const status = document.getElementById('convertStatus');
+        const downloadLink = document.getElementById('downloadLink');
+        const canvas = document.getElementById('techCanvas');
+        const ctx = canvas.getContext('2d');
+        const previewImg = document.getElementById('imagePreview');
+
+        if (!input.files || !input.files[0]) {
+            status.innerText = "⚠️ Primero selecciona una imagen PNG.";
+            status.style.color = "#c0392b";
+            return;
+        }
+
+        const file = input.files[0];
+        status.innerText = "Convirtiendo... espera un momento ⏳";
+        status.style.color = "inherit";
+
+        // Crear objeto de imagen técnico para dibujar en canvas
+        const img = new Image();
+        
+        // Importante: Usar FileReader para obtener la info de la imagen cargada
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+
+        img.onload = function() {
+            // 1. Ajustar el tamaño del canvas al de la imagen
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            // 2. IMPORTANTE PARA JPEG: Dibujar un fondo blanco.
+            // Los PNG pueden tener transparencia. JPEG no soporta transparencia.
+            // Si no dibujamos fondo, las partes transparentes se volverán negras.
+            ctx.fillStyle = "#FFFFFF"; // Blanco
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 3. Dibujar la imagen PNG sobre el fondo blanco
+            ctx.drawImage(img, 0, 0);
+
+            // 4. Convertir el contenido del canvas a un DataURL en formato JPEG
+            // El segundo parámetro (0.9) es la calidad (0.0 a 1.0)
+            const jpegUrl = canvas.toDataURL("image/jpeg", 0.9);
+
+            // 5. Configurar el enlace de descarga
+            status.innerText = "¡Conversión exitosa! 🎉 Imagen JPEG generada.";
+            status.style.color = var(--accent);
+            
+            // Preparar nombre del archivo descargable (mismo nombre, diferente extensión)
+            const originalName = file.name;
+            const finalName = originalName.substring(0, originalName.lastIndexOf('.')) || originalName;
+
+            downloadLink.href = jpegUrl;
+            downloadLink.download = finalName + "_convertido.jpg";
+            downloadLink.innerText = "Descargar " + finalName + ".jpg 💾";
+            downloadLink.style.display = "block"; // Mostrar botón de descarga
+        };
+
+        img.onerror = function() {
+            status.innerText = "❌ Error al procesar la imagen.";
+            status.style.color = "#c0392b";
         }
     }
 </script>
